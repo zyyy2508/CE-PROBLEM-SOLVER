@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plunger Discharge Solver</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:#f1f5f9;color:#0f172a;font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:900px;margin:auto;display:grid;gap:18px}
+section{background:#e0f2fe;border:2px solid #facc15;border-radius:16px;padding:20px}
+h1{font-size:1.4rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 10px}p{margin:6px 0}
+svg{width:100%;background:#06203a;border-radius:12px;fill:#fff;font-size:13px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{display:flex;justify-content:space-between;font-weight:600}
+input{width:100%;accent-color:#0b5f86}
+button{font:inherit;font-weight:700;background:#facc15;border:0;border-radius:8px;padding:9px 18px;margin:14px 8px 0 0;cursor:pointer}
+.eq{background:#f8fafc;border-left:4px solid #facc15;padding:10px 14px;margin:8px 0 16px;overflow-x:auto;white-space:nowrap;font-family:Cambria,Georgia,serif;font-size:1.08rem}
+.answer{background:#0f172a;color:#facc15;border-radius:12px;padding:16px;text-align:center;font-size:1.6rem;font-weight:800}
+.wave{animation:wave 2.4s linear infinite}.wave.slow{animation-duration:3.8s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(40px)}}
+.flow{stroke-width:3;stroke-linecap:round;stroke-dasharray:6 18;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.plunger{animation:push 2.4s ease-in-out infinite alternate}
+@keyframes push{to{transform:translateX(22px)}}
+@media(prefers-reduced-motion:reduce){svg *{animation:none!important}}
+main{grid-template-columns:minmax(0,1fr)}body{background:transparent}section{background:#fff;border:2px solid #0f172a;border-radius:0;box-shadow:6px 6px 0 #facc15;margin-right:7px}h1,h2{font-family:Georgia,serif}svg{border-radius:0}button{background:#fff;border:2px solid #0f172a;border-radius:0;box-shadow:3px 3px 0 #0f172a;color:#0f172a}.answer,.eq{border-radius:0}.answer{background:#0b5f86;color:#fff}
+</style>
+<style>body{background:#f1f5f9 linear-gradient(#e2e8f0 1px,transparent 1px);background-image:linear-gradient(#e2e8f0 1px,transparent 1px),linear-gradient(90deg,#e2e8f0 1px,transparent 1px);background-size:24px 24px}</style><style>.answer{background:linear-gradient(120deg,#031426,#0d5a85);color:#facc15}h2{border-bottom:3px solid #facc15;padding-bottom:4px}button[aria-pressed=true]{background:#facc15}</style>
+</head>
+<body>
+<nav class="page-nav" aria-label="Solver pages" style="max-width:900px;margin:0 auto 18px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between"><a href="https://zyyy2508.github.io/CE-PROBLEM-SOLVER/3103-pressure-vessels-p39-tullao.html" style="display:inline-block;padding:8px 16px;background:#fff;border:2px solid #0f172a;box-shadow:3px 3px 0 #0f172a;color:#0f172a;font-weight:700;text-decoration:none">← Previous</a><a href="https://zyyy2508.github.io/CE-PROBLEM-SOLVER/" style="display:inline-block;padding:8px 16px;background:#facc15;border:2px solid #0f172a;box-shadow:3px 3px 0 #0f172a;color:#0f172a;font-weight:700;text-decoration:none">Back to Home</a><a href="https://zyyy2508.github.io/CE-PROBLEM-SOLVER/3103-fundamentals-of-fluid-flow-p38-tullao.html" style="display:inline-block;padding:8px 16px;background:#fff;border:2px solid #0f172a;box-shadow:3px 3px 0 #0f172a;color:#0f172a;font-weight:700;text-decoration:none">Next →</a></nav>
+<main>
+<section>
+  <h1>Problem 5-4: Oil forced out of a tank by a plunger</h1>
+  <p id="statement"></p>
+  <svg viewBox="0 0 640 260" role="img" aria-label="Plunger pushing oil into a tank while oil leaves through a bottom hole">
+    <defs><linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="220">
+      <stop offset="0" stop-color="#4fd1f5"/><stop offset="1" stop-color="#075985"/>
+    </linearGradient></defs>
+    <clipPath id="tank"><path d="M250 35h220v165H250z"/></clipPath>
+    <g clip-path="url(#tank)">
+      <path class="wave slow" d="M170 49q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V205H170Z" fill="#38bdf8" opacity=".5"/>
+      <path class="wave" d="M170 53q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V205H170Z" fill="url(#water)"/>
+    </g>
+    <path d="M250 35H470V200H250Z" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linejoin="round"/>
+    <g class="plunger" id="plunger">
+      <rect id="piston" x="190" width="80" rx="4" fill="#facc15" stroke="#a16207" stroke-width="4"/>
+      <path d="M130 120H190" stroke="#facc15" stroke-width="8"/>
+    </g>
+    <path d="M60 120H120M108 111l14 9-14 9" fill="none" stroke="#d5faff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="jetWall" d="M420 200V238" stroke="#475569"/>
+    <path id="jet" d="M420 196V240" stroke="url(#water)"/>
+    <path class="flow" d="M420 198V244" stroke="#d5faff"/>
+    <text x="30" y="95" id="tV"></text><text x="150" y="30" id="tD1"></text>
+    <text x="325" y="120" id="tS"></text><text x="445" y="232" id="tD2"></text>
+  </svg><p>Tap a quantity to see what it means.</p><div id="chips"></div><p id="info" aria-live="polite"></p>
+</section>
+<section>
+  <h2>Given values</h2>
+  <div class="inputs" id="inputs"></div>
+  <button type="button" id="random">Randomize values</button>
+  <button type="button" id="reset">Reset</button>
+</section>
+<section aria-live="polite">
+  <button type="button" id="toggle" aria-expanded="false" aria-controls="solution" style="margin:0">Show solution</button>
+  <button type="button" id="ansBtn" aria-expanded="false" aria-controls="answer" style="margin:0">Show answer</button>
+  <div id="answer" class="answer" hidden style="margin-top:14px"></div>
+  <div id="solution" hidden></div>
+</section>
+<section><h2>Governing formulas</h2><p>Incompressible oil and a rigid tank, so inflow equals outflow. γ water = 9810 N/m³.</p><p><strong>Continuity</strong></p><div class="eq">Q<sub>1</sub> = Q<sub>2</sub></div><p><strong>Discharge</strong></p><div class="eq">Q = AV = (π/4)D²V</div><p><strong>Weight flow rate</strong></p><div class="eq">W = (9810 × sp. gr.) Q</div><p><strong>Hole velocity</strong></p><div class="eq">V<sub>2</sub> = Q / A<sub>2</sub></div></section><button type="button" onclick="window.print()">Print / Save as PDF</button></main>
+<script>
+// key, label, min, max, step, default, unit
+const fields=[
+  ['D1','Diameter of plunger',50,150,5,100,'mm'],
+  ['V','Speed of plunger',20,150,5,60,'mm/s'],
+  ['S','Specific gravity of oil',0.7,1,0.01,0.82,''],
+  ['D2','Diameter of hole',10,50,5,30,'mm']
+];
+const $=id=>document.getElementById(id);
+
+$('inputs').innerHTML=fields.map(([k,name,min,max,step,val])=>
+  `<div><label for="${k}"><span>${name}</span><span id="${k}v"></span></label>
+   <input type="range" id="${k}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`).join('');
+
+function solve(){
+  const v={};
+  fields.forEach(([k,,,,,,u])=>{v[k]=+$(k).value;$(k+'v').textContent=`${k==='S'?v[k].toFixed(2):v[k]} ${u}`;});
+  const d1=v.D1/1000, V1=v.V/1000, d2=v.D2/1000;
+  const Q=Math.PI/4*d1**2*V1;
+  const W=9810*v.S*Q;
+  const V2=Q/(Math.PI/4*d2**2);
+  const S=v.S.toFixed(2), q=Q.toFixed(9);
+
+  $('statement').textContent=`A ${v.D1}-mm diameter plunger is being pushed at ${v.V} mm/s into a tank filled with oil having a specific gravity of ${S}. If the fluid is incompressible, how many N/s of oil is being forced out at a ${v.D2}-mm diameter hole?`;
+  $('tV').textContent=`v = ${V1} m/s`;
+  $('tD1').textContent=`${v.D1} mm Ø plunger`;
+  $('tS').textContent=`Oil, s = ${S}`;
+  $('tD2').textContent=`Hole ${v.D2} mm Ø`;
+
+  const h=24+(v.D1-50)*0.6, w=6+(v.D2-10)/3;
+  $('piston').setAttribute('y',120-h/2);
+  $('piston').setAttribute('height',h);
+  $('jetWall').style.strokeWidth=w+8;
+  $('jet').style.strokeWidth=w;
+  $('plunger').style.animationDuration=(144/v.V)+'s';
+
+  const step=(title,body)=>`<p><strong>${title}</strong></p><div class="eq">${body}</div>`;
+  $('solution').innerHTML=
+    step('1. Continuity (incompressible fluid)',`Q<sub>1</sub> = Q<sub>2</sub>`)+
+    step('2. Discharge displaced by the plunger',`Q<sub>1</sub> = A<sub>1</sub>V<sub>1</sub> = (π/4)(${d1})²(${V1}) = <b>${q} m³/s</b>`)+
+    step('3. Discharge through the hole',`Q<sub>2</sub> = Q<sub>1</sub> = <b>${q} m³/s</b>`)+
+    step('4. Weight flow rate',`W = γQ = (9810 × ${S})(${q}) = <b>${W.toFixed(4)} N/s</b>`)+
+    step('Extra check: velocity at the hole',`V<sub>2</sub> = Q<sub>2</sub> / A<sub>2</sub> = ${q} / [(π/4)(${d2})²] = <b>${V2.toFixed(4)} m/s</b>`)+
+    (v.D1===100&&v.V===60&&v.S===0.82?'<p>The book shows 3.78 N/s because it rounds Q to 0.00047 m³/s before multiplying. Without early rounding, W = 3.79 N/s.</p>':'');
+  $('answer').textContent=`${W.toFixed(4)} N/s`;
+}
+
+$('toggle').onclick=()=>{
+  const show=$('solution').hidden;
+  $('solution').hidden=!show;
+  $('toggle').textContent=show?'Hide solution':'Show solution';
+  $('toggle').setAttribute('aria-expanded',show);
+};
+$('ansBtn').onclick=()=>{
+  const show=$('answer').hidden;
+  $('answer').hidden=!show;
+  $('ansBtn').textContent=show?'Hide answer':'Show answer';
+  $('ansBtn').setAttribute('aria-expanded',show);
+};
+$('inputs').addEventListener('input',solve);
+$('random').onclick=()=>{
+  fields.forEach(([k,,min,max,step])=>$(k).value=min+step*Math.floor(Math.random()*((max-min)/step+1)));
+  solve();
+};
+$('reset').onclick=()=>{fields.forEach(x=>$(x[0]).value=x[5]);solve();};
+solve();
+</script>
+<style>table{border-collapse:collapse;width:100%;background:#fff;font-size:.95rem}td,th{border:1px solid #0f172a;padding:5px 8px;text-align:left}.scroll{overflow-x:auto}@media print{#solution[hidden]{display:block!important}button,.page-nav{display:none!important}}</style>
+<script>
+(()=>{let pick=null;const rows=()=>{const g=k=>+$(k).value,A=Math.PI/4*(g('D1')/1000)**2,Q=A*g('V')/1000,a=Math.PI/4*(g('D2')/1000)**2,y=9810*g('S');return[['Plunger area','A1',A,'m²','Face that pushes the oil'],['Discharge','Q',Q,'m³/s','Volume leaving each second'],['Unit weight of oil','γ',y,'N/m³','Weight of one cubic metre'],['Hole area','A2',a,'m²','Opening the oil leaves through'],['Hole velocity','V2',Q/a,'m/s','Speed of the jet'],['Weight flow rate','W',y*Q,'N/s','Required answer']]};
+const num=x=>+x.toPrecision(6);
+function extra(){
+ const r=rows();
+ document.getElementById('chips').innerHTML=r.map((x,i)=>x[4]==='Required answer'?'':`<button type="button" data-i="${i}" aria-pressed="${i===pick}">${x[0]}</button>`).join(' ');
+ const x=r[pick];document.getElementById('info').innerHTML=x?`<b>${x[0]} (${x[1]}) = ${num(x[2])} ${x[3]}</b>. ${x[4]}.`:'';
+ let box=document.getElementById('sum');if(box)box.remove();
+ document.getElementById('solution').insertAdjacentHTML('beforeend','<div id="sum" class="scroll"><p><strong>Summary of computed values</strong></p><table><tr><th>Parameter<th>Symbol<th>Value<th>Unit</tr>'+r.map(x=>`<tr><td>${x[0]}<td>${x[1]}<td>${num(x[2])}<td>${x[3]}</tr>`).join('')+'</table></div>');
+}
+document.addEventListener('click',e=>{if(e.target.dataset.i!==undefined)pick=+e.target.dataset.i;setTimeout(extra)});
+['input','change'].forEach(n=>document.addEventListener(n,()=>setTimeout(extra)));
+extra()})();
+</script></body>
+</html>
