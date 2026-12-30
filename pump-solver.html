@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pump Horsepower Solver</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:#fdf0f6;color:#4a0d2e;font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:900px;margin:auto;display:grid;gap:18px}
+section{background:#fbcfe8;border:2px solid #f472b6;border-radius:16px;padding:20px}
+h1{font-size:1.4rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 10px}p{margin:6px 0}
+svg{width:100%;background:#3b0a24;border-radius:12px;fill:#fff;font-size:13px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{display:flex;justify-content:space-between;font-weight:600}
+input{width:100%;accent-color:#db2777}
+button{font:inherit;font-weight:700;background:#f472b6;border:0;border-radius:8px;padding:9px 18px;margin:14px 8px 0 0;cursor:pointer}
+.eq{background:#fdf2f8;border-left:4px solid #f9a8d4;padding:10px 14px;margin:8px 0 16px;overflow-x:auto;white-space:nowrap;font-family:Cambria,Georgia,serif;font-size:1.08rem}
+.answer{background:#4a0d2e;color:#f9a8d4;border-radius:12px;padding:16px;text-align:center;font-size:1.6rem;font-weight:800}
+.wave{animation:wave 2.4s linear infinite}.wave.slow{animation-duration:3.8s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(40px)}}
+.flow{stroke-width:3;stroke-linecap:round;stroke-dasharray:6 18;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.rotor{transform-origin:320px 196px;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){svg *{animation:none!important}}
+main{grid-template-columns:minmax(0,1fr)}body{background:transparent}section{background:#fff;border:2px solid #4a0d2e;border-radius:0;box-shadow:6px 6px 0 #f472b6;margin-right:7px}h1,h2{font-family:Georgia,serif}svg{border-radius:0}button{background:#fff;border:2px solid #4a0d2e;border-radius:0;box-shadow:3px 3px 0 #4a0d2e;color:#4a0d2e}.answer,.eq{border-radius:0}.answer{background:#d6246e;color:#fff}
+</style>
+<style>body{background:#fff6fa linear-gradient(#f9d3e4 1px,transparent 1px);background-image:linear-gradient(#f9d3e4 1px,transparent 1px),linear-gradient(90deg,#f9d3e4 1px,transparent 1px);background-size:24px 24px}</style></head>
+<body>
+<main>
+<section>
+  <h1>Problem: Horsepower delivered by a pump</h1>
+  <p>A pump draws 20 L/s of water from reservoir A to reservoir B. Assuming f = 0.02 for all pipes, compute the horsepower delivered by the pump.</p>
+  <svg viewBox="0 0 640 260" role="img" aria-label="Pump moving water from reservoir A to higher reservoir B">
+    <defs><linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="220">
+      <stop offset="0" stop-color="#4fd1f5"/><stop offset="1" stop-color="#075985"/>
+    </linearGradient></defs>
+    <clipPath id="ca"><path d="M30 135h80v75h-80z"/></clipPath>
+    <g clip-path="url(#ca)">
+      <path class="wave slow" d="M-50 155q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V210H-50Z" fill="#38bdf8" opacity=".5" transform="translate(0 -3)"/>
+      <path class="wave" d="M-50 155q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V210H-50Z" fill="url(#water)"/>
+    </g>
+    <path d="M30 135v75h80v-75" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linejoin="round"/>
+    <clipPath id="cb"><path d="M520 40h80v75h-80z"/></clipPath>
+    <g clip-path="url(#cb)">
+      <path class="wave slow" d="M440 58q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V115H440Z" fill="#38bdf8" opacity=".5" transform="translate(0 -3)"/>
+      <path class="wave" d="M440 58q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V115H440Z" fill="url(#water)"/>
+    </g>
+    <path d="M520 40v75h80v-75" fill="none" stroke="#fbcfe8" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="none" stroke-linejoin="round">
+      <path class="wall" id="w1" d="M108 196H320" stroke="#475569"/>
+      <path class="core" id="c1" d="M108 196H320" stroke="url(#water)"/>
+      <path class="flow" id="f1" d="M108 196H320" stroke="#d5faff"/>
+      <path id="g1" d="M108 196H320" stroke="#fff" stroke-width="2" opacity=".45" transform="translate(0 -5)"/>
+    </g>
+    <g fill="none" stroke-linejoin="round">
+      <path class="wall" id="w2" d="M320 196L522 100" stroke="#475569"/>
+      <path class="core" id="c2" d="M320 196L522 100" stroke="url(#water)"/>
+      <path class="flow" id="f2" d="M320 196L522 100" stroke="#d5faff"/>
+      <path id="g2" d="M320 196L522 100" stroke="#fff" stroke-width="2" opacity=".45" transform="translate(0 -5)"/>
+    </g>
+    <circle cx="320" cy="196" r="22" fill="#f9a8d4" stroke="#be185d" stroke-width="4"/>
+    <path class="rotor" d="M320 182v28M306 196h28M310 186l20 20M330 186l-20 20" stroke="#4a0d2e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M60 232H600" stroke="#f472b6" stroke-dasharray="6"/>
+    <text x="45" y="125" id="tA"></text><text x="515" y="30" id="tB"></text>
+    <text x="135" y="172" id="t1"></text><text x="425" y="185" id="t2"></text>
+    <text x="300" y="250">Pump, El. 0</text>
+  </svg><p>Tap a quantity to see what it means.</p><div id="chips"></div><p id="info" aria-live="polite"></p>
+</section>
+<section>
+  <h2>Given values</h2>
+  <div class="inputs" id="inputs"></div>
+  <button type="button" id="random">Randomize values</button>
+  <button type="button" id="reset">Reset</button>
+</section>
+<section aria-live="polite">
+  <button type="button" id="toggle" aria-expanded="false" aria-controls="solution" style="margin:0">Show solution</button>
+  <button type="button" id="ansBtn" aria-expanded="false" aria-controls="answer" style="margin:0">Show answer</button>
+  <div id="answer" class="answer" hidden style="margin-top:14px"></div>
+  <div id="solution" hidden></div>
+</section>
+<section><h2>Governing formulas</h2><p>Darcy-Weisbach with f = 0.02. Minor losses neglected. Reservoir surfaces have zero velocity and gauge pressure.</p><p><strong>Head loss</strong></p><div class="eq">h<sub>f</sub> = 0.0826 fLQ² / D⁵</div><p><strong>Energy, A to B</strong></p><div class="eq">E<sub>A</sub> − h<sub>f1</sub> − h<sub>f2</sub> + HA = E<sub>B</sub></div><p><strong>Power</strong></p><div class="eq">P = γQ(HA), 1 hp = 746 W</div></section><button type="button" onclick="window.print()">Print / Save as PDF</button></main>
+<script>
+// key, label, min, max, step, default, unit
+const fields=[
+  ['zA','Elevation of A',5,15,1,10,'m'],
+  ['zB','Elevation of B',60,80,1,60,'m'],
+  ['L1','Length of pipe 1',500,700,10,500,'m'],
+  ['L2','Length of pipe 2',1200,1500,10,1200,'m'],
+  ['D1','Diameter of pipe 1',200,350,10,200,'mm'],
+  ['D2','Diameter of pipe 2',200,350,10,200,'mm']
+];
+const Q=0.02, f=0.02, $=id=>document.getElementById(id);
+
+$('inputs').innerHTML=fields.map(([k,name,min,max,step,val,u])=>
+  `<div><label for="${k}"><span>${name}</span><span id="${k}v"></span></label>
+   <input type="range" id="${k}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`).join('');
+
+function solve(){
+  const v={};
+  fields.forEach(([k,,,,,,u])=>{v[k]=+$(k).value;$(k+'v').textContent=`${v[k]} ${u}`;});
+  const d1=v.D1/1000, d2=v.D2/1000;
+  const h1=0.0826*f*v.L1*Q**2/d1**5;
+  const h2=0.0826*f*v.L2*Q**2/d2**5;
+  const HA=v.zB-v.zA+h1+h2;
+  const P=9810*Q*HA, hp=P/746;
+  const n=x=>x.toFixed(4);
+
+  $('tA').textContent=`A, El. ${v.zA} m`;
+  $('tB').textContent=`B, El. ${v.zB} m`;
+  $('t1').textContent=`${v.D1} mm, ${v.L1} m`;
+  $('t2').textContent=`${v.D2} mm, ${v.L2} m`;
+
+  [[1,v.D1],[2,v.D2]].forEach(([i,D])=>{
+    const w=10+(D-200)/15;
+    $('w'+i).style.strokeWidth=w+8;
+    $('c'+i).style.strokeWidth=w;
+    $('g'+i).setAttribute('transform',`translate(0 ${-w/2})`);
+  });
+
+  const step=(title,body)=>`<p><strong>${title}</strong></p><div class="eq">${body}</div>`;
+  $('solution').innerHTML=
+    step('1. Head loss in pipe 1',`h<sub>f1</sub> = 0.0826fLQ² / D⁵ = 0.0826(0.02)(${v.L1})(0.02)² / (${d1})⁵ = <b>${n(h1)} m</b>`)+
+    step('2. Head loss in pipe 2',`h<sub>f2</sub> = 0.0826(0.02)(${v.L2})(0.02)² / (${d2})⁵ = <b>${n(h2)} m</b>`)+
+    step('3. Energy equation from A to B',`E<sub>A</sub> − h<sub>f1</sub> − h<sub>f2</sub> + HA = E<sub>B</sub><br>${v.zA} − ${n(h1)} − ${n(h2)} + HA = ${v.zB}<br><b>HA = ${n(HA)} m</b>`)+
+    step('4. Power delivered by the pump',`P = γQ(HA) = 9810(0.02)(${n(HA)}) = ${n(P)} W<br>hp = P / 746 = <b>${n(hp)} hp</b>`);
+  $('answer').textContent=`${n(hp)} hp`;
+}
+
+$('toggle').onclick=()=>{
+  const show=$('solution').hidden;
+  $('solution').hidden=!show;
+  $('toggle').textContent=show?'Hide solution':'Show solution';
+  $('toggle').setAttribute('aria-expanded',show);
+};
+$('ansBtn').onclick=()=>{
+  const show=$('answer').hidden;
+  $('answer').hidden=!show;
+  $('ansBtn').textContent=show?'Hide answer':'Show answer';
+  $('ansBtn').setAttribute('aria-expanded',show);
+};
+$('inputs').addEventListener('input',solve);
+$('random').onclick=()=>{
+  fields.forEach(([k,,min,max,step])=>$(k).value=min+step*Math.floor(Math.random()*((max-min)/step+1)));
+  solve();
+};
+$('reset').onclick=()=>{fields.forEach(x=>$(x[0]).value=x[5]);solve();};
+solve();
+</script>
+<style>table{border-collapse:collapse;width:100%;background:#fff;font-size:.95rem}td,th{border:1px solid #4a0d2e;padding:5px 8px;text-align:left}.scroll{overflow-x:auto}@media print{#solution[hidden]{display:block!important}button{display:none}}</style>
+<script>
+(()=>{let pick=null;const rows=()=>{const g=k=>+$(k).value,h=i=>0.0826*.02*g('L'+i)*.0004/(g('D'+i)/1000)**5,a=h(1),b=h(2),H=g('zB')-g('zA')+a+b,P=196.2*H;return[['Discharge','Q',.02,'m³/s','Flow lifted from A to B'],['Head loss, pipe 1','hf1',a,'m','Energy lost to friction before the pump'],['Head loss, pipe 2','hf2',b,'m','Energy lost to friction after the pump'],['Pump head','HA',H,'m','Head the pump must add'],['Power','P',P,'W','Power delivered to the water'],['Horsepower','hp',P/746,'hp','Required answer']]};
+const num=x=>+x.toPrecision(6);
+function extra(){
+ const r=rows();
+ document.getElementById('chips').innerHTML=r.map((x,i)=>x[4]==='Required answer'?'':`<button type="button" data-i="${i}" aria-pressed="${i===pick}">${x[0]}</button>`).join(' ');
+ const x=r[pick];document.getElementById('info').innerHTML=x?`<b>${x[0]} (${x[1]}) = ${num(x[2])} ${x[3]}</b>. ${x[4]}.`:'';
+ let box=document.getElementById('sum');if(box)box.remove();
+ document.getElementById('solution').insertAdjacentHTML('beforeend','<div id="sum" class="scroll"><p><strong>Summary of computed values</strong></p><table><tr><th>Parameter<th>Symbol<th>Value<th>Unit</tr>'+r.map(x=>`<tr><td>${x[0]}<td>${x[1]}<td>${num(x[2])}<td>${x[3]}</tr>`).join('')+'</table></div>');
+}
+document.addEventListener('click',e=>{if(e.target.dataset.i!==undefined)pick=+e.target.dataset.i;setTimeout(extra)});
+['input','change'].forEach(n=>document.addEventListener(n,()=>setTimeout(extra)));
+extra()})();
+</script></body>
+</html>
